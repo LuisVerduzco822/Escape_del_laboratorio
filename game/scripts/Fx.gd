@@ -139,9 +139,12 @@ static var live_bursts := 0
 
 
 func burst(parent: Node, pos: Vector2, color: Color, n: int = 10, speed: float = 90.0, life: float = 0.5, size: float = 2.0) -> void:
-	if live_bursts > 36:
+	var web := OS.has_feature("web")
+	if live_bursts > (14 if web else 36):
 		return
-	if live_bursts > 16:
+	if web:
+		n = maxi(2, n / 2)
+	if live_bursts > (8 if web else 16):
 		n = maxi(2, n / 3)
 	live_bursts += 1
 	var p := CPUParticles2D.new()

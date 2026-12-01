@@ -60,11 +60,11 @@ func can_play() -> bool:
 	return offline_mode or logged_in()
 
 
-func start_offline() -> void:
+func start_offline(player_name: String = "INVITADO") -> void:
 	offline_mode = true
 	online = false
 	token = ""
-	username = "INVITADO"
+	username = player_name.strip_edges() if player_name.strip_edges() != "" else "INVITADO"
 	user_id = -1
 	progress_cache = {}
 

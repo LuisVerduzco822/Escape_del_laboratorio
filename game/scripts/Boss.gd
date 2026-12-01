@@ -333,7 +333,7 @@ func _physics_process(delta: float) -> void:
 	# Estela de movimiento: solo cuando el jefe se desplaza rápido (embestidas, saltos, picadas).
 	if delta > 0.0 and position.distance_to(last_pos) / delta > 190.0:
 		ghosts.push_front(global_position)
-		if ghosts.size() > 6:
+		if ghosts.size() > (3 if OS.has_feature("web") else 6):
 			ghosts.pop_back()
 	elif not ghosts.is_empty():
 		ghosts.pop_back()

@@ -191,10 +191,11 @@ func _build_menu() -> void:
 	finaltop_btn = _btn(modes, "FINALTOP", _start_finaltop)
 	finaltop_btn.disabled = true
 	var extras := _menu_row(box)
-	var rank_btn := _btn(extras, "RANKING", _show_rank)
-	rank_btn.disabled = Database.offline_mode
-	if Database.offline_mode:
-		rank_btn.tooltip_text = "Conéctate e inicia sesión para ver el ranking"
+	if not Database.offline_mode:   # el ranking necesita servidor
+		var rank_btn := _btn(extras, "RANKING", _show_rank)
+		rank_btn.disabled = Database.offline_mode
+		if Database.offline_mode:
+			rank_btn.tooltip_text = "Conéctate e inicia sesión para ver el ranking"
 	_btn(extras, "CONTROLES", _show_how)
 	var more := _menu_row(box)
 	credits_btn = _btn(more, "CRÉDITOS", _show_credits)
@@ -206,8 +207,10 @@ func _build_menu() -> void:
 	if installed != "":
 		box.add_child(_label("VERSION " + installed.to_upper(), 6, Color(0.6, 0.65, 0.78), 2))
 	var footer := _menu_row(box)
-	_btn(footer, "CONECTARSE" if Database.offline_mode else "CERRAR SESIÓN", _logout)
-	_btn(footer, "SALIR", _quit)
+	if not Database.offline_mode:
+		_btn(footer, "CERRAR SESIÓN", _logout)
+	if not OS.has_feature("web"):
+		_btn(footer, "SALIR", _quit)
 	for row in [primary, modes, extras, more, footer]:
 		for button in row.get_children():
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1050,7 +1053,7 @@ func _build_credits() -> void:
 	text.scroll_active = false
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_font_size_override("normal_font_size", 8)
-	text.text = "ESCAPE DEL LABORATORIO\nUna aventura en busca del antídoto.\n\nEQUIPO DEL JUEGO\nDiseño, programación y dirección creativa:\nEquipo Escape del Laboratorio\nArte procedural, jefes, música y parallax:\ncreados para este proyecto.\nGracias a quienes juegan y prueban el laboratorio.\n\nMOTOR\nGodot Engine · godotengine.org\n\nARTE, INTERFAZ Y TIPOGRAFÍA\nCompuertas — Kenney\nPixel Platformer Industrial Expansion\nkenney.nl/assets/pixel-platformer-industrial-expansion\nCC0 1.0 Universal\nGamepad Inputs UI — Gimicko / GoncaloMCOliveira\ngoncalomcoliveira.itch.io/gamepad-inputs-ui\nCC0 1.0 Universal\nLanzallamas — Player 24 / MainMenuMaster\nmainmenumaster.itch.io/weapons-axe-blade-pipe-chainsaw-flamethrowerorb\nModern Interiors Free v2.2 — personaje Adam\nUso no comercial\nPress Start 2P — SIL OFL 1.1\nEmojis de logros — Noto Color Emoji (Google)\nSIL OFL 1.1\nFondos y bola de fuego: recursos proporcionados al proyecto.\n\nEFECTOS VISUALES\nBattle Effects — pimen\nhttps://pimen.itch.io/pixel-battle-effects\nCC BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nEffect 2: PNG original sin modificar.\nCuatro cuadros; escala y velocidad en el juego.\n\nExplosions - Pixel Art — Aim studios\nhttps://aim-studios.itch.io/explosions-pixel-art\nCC0 1.0 Universal\nhttps://creativecommons.org/publicdomain/zero/1.0/\nExplosiones azules, verdes y de burbujas.\nPNG originales; escala y velocidad en el juego.\n\nLos autores no patrocinan este proyecto.\nLas licencias de recursos son independientes\nde la licencia del código del juego."
+	text.text = "ESCAPE DEL LABORATORIO\nUna aventura en busca del antídoto.\n\nEQUIPO DEL JUEGO\nTodos hicimos lo mismo: diseño, programación,\narte, niveles, jefes, audio y pruebas.\nEstebanTrix\nSistemaRayoXP\nLuisVerduzco822\nArte procedural, jefes, música y parallax:\ncreados para este proyecto.\nGracias a quienes juegan y prueban el laboratorio.\n\nMOTOR\nGodot Engine · godotengine.org\n\nARTE, INTERFAZ Y TIPOGRAFÍA\nCompuertas — Kenney\nPixel Platformer Industrial Expansion\nkenney.nl/assets/pixel-platformer-industrial-expansion\nCC0 1.0 Universal\nGamepad Inputs UI — Gimicko / GoncaloMCOliveira\ngoncalomcoliveira.itch.io/gamepad-inputs-ui\nCC0 1.0 Universal\nLanzallamas — Player 24 / MainMenuMaster\nmainmenumaster.itch.io/weapons-axe-blade-pipe-chainsaw-flamethrowerorb\nModern Interiors Free v2.2 — personaje Adam\nUso no comercial\nPress Start 2P — SIL OFL 1.1\nEmojis de logros — Noto Color Emoji (Google)\nSIL OFL 1.1\nFondos y bola de fuego: recursos proporcionados al proyecto.\n\nEFECTOS VISUALES\nBattle Effects — pimen\nhttps://pimen.itch.io/pixel-battle-effects\nCC BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nEffect 2: PNG original sin modificar.\nCuatro cuadros; escala y velocidad en el juego.\n\nExplosions - Pixel Art — Aim studios\nhttps://aim-studios.itch.io/explosions-pixel-art\nCC0 1.0 Universal\nhttps://creativecommons.org/publicdomain/zero/1.0/\nExplosiones azules, verdes y de burbujas.\nPNG originales; escala y velocidad en el juego.\n\nLos autores no patrocinan este proyecto.\nLas licencias de recursos son independientes\nde la licencia del código del juego.\n\nProyecto desarrollado en la clase de Diseño de Videojuegos,\nimpartida por el Dr. José Luis David Bonilla Carranza,\nCentro Universitario de Ciencias Exactas e Ingenierías (CUCEI),\nUniversidad de Guadalajara, 2026."
 	scroll.add_child(text)
 	box.add_child(_label("ARRASTRA / ARRIBA-ABAJO: LEER   IZQ-DER: TEXTO / VOLVER", 6, Color(0.6, 0.8, 0.85)))
 	credits_back = _btn(box, "VOLVER", _hide_credits)

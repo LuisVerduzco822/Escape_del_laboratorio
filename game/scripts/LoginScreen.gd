@@ -25,6 +25,7 @@ var server_debounce: Timer
 var navigation_content: Control
 var offline_dialog: ConfirmationDialog
 var keyboard_height := -1.0
+const NAME_ONLY := true   # sin cuentas ni servidor: solo se escribe el nombre y se juega
 
 
 func _ready() -> void:
@@ -96,6 +97,7 @@ func _ready() -> void:
 	box.add_child(offline_btn)
 	exit_btn = _button("Salir", Color(1.0, 0.55, 0.5))
 	exit_btn.pressed.connect(AudioManager.quit_game)
+	exit_btn.visible = not OS.has_feature("web")
 	box.add_child(exit_btn)
 
 	var small := StyleBoxFlat.new()
@@ -149,6 +151,8 @@ func _ready() -> void:
 
 	user_edit.text = Database.last_user()
 	_show_choices()
+	if NAME_ONLY:
+		_name_mode()
 	_check_server()
 
 
@@ -165,15 +169,19 @@ func _notification(what: int) -> void:
 
 
 func _play_offline() -> void:
-	if not busy:
-		offline_dialog.popup_centered()
+	if busy:
+		return
+	Database.start_offline(user_edit.text)
+	Database._remember(Database.username)
+	_confirm_offline()
 
 
 func _confirm_offline() -> void:
 	if busy:
 		return
 	busy = true
-	Database.start_offline()
+	if not Database.offline_mode:
+		Database.start_offline()
 	AudioManager.sfx("confirm")
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
@@ -190,10 +198,12 @@ func _update_connection_controls() -> void:
 	main_btn.disabled = not server_available or busy
 	alt_btn.disabled = choosing and not server_available
 	for field in [user_edit, pass_edit, confirm_edit]:
-		field.editable = server_available and not busy
+		field.editable = (NAME_ONLY or server_available) and not busy
 
 
 func _check_server() -> void:
+	if NAME_ONLY:
+		return
 	if busy or checking_server:
 		return
 	checking_server = true
@@ -267,6 +277,9 @@ func _field_navigation(event: InputEvent, field: LineEdit) -> void:
 
 
 func _on_enter(_t: String, e: LineEdit) -> void:
+	if NAME_ONLY:
+		_play_offline()
+		return
 	if e == user_edit:
 		pass_edit.grab_focus()
 	elif e == pass_edit and registering:
@@ -293,6 +306,21 @@ func _alt_pressed() -> void:
 	elif not busy:
 		AudioManager.sfx("confirm")
 		_show_choices()
+
+
+func _name_mode() -> void:
+	for control in [main_btn, alt_btn, server_edit, status, pass_edit, confirm_edit, msg]:
+		control.hide()
+	mode_label.text = "ESCRIBE TU NOMBRE"
+	mode_label.show()
+	user_edit.placeholder_text = "Tu nombre"
+	user_edit.max_length = 14
+	user_edit.virtual_keyboard_enabled = not OS.has_feature("web")
+	user_edit.show()
+	offline_btn.text = "JUGAR"
+	offline_btn.add_theme_color_override("font_color", Color(0.55, 1.0, 0.35))
+	exit_btn.visible = not OS.has_feature("web")
+	offline_btn.grab_focus()
 
 
 func _show_choices() -> void:

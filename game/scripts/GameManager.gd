@@ -84,6 +84,11 @@ const CAPTURE_THRESHOLD := 0.65
 func tune_for_display() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	if OS.has_feature("web"):
+		# En navegador (wasm de un solo hilo) simular a 144 Hz satura la CPU: se fija 60 Hz.
+		Engine.physics_ticks_per_second = 60
+		Engine.max_physics_steps_per_frame = 2
+		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)   # sin vsync el ritmo de imagen se vuelve irregular
 	var hz := DisplayServer.screen_get_refresh_rate()
 	var ticks := 60
